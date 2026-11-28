@@ -80,6 +80,8 @@ MARKETS = {  # world markets: weekly moves from prices (Yahoo symbols)
 }
 LEVELS = {"^VIX", "^TNX"}  # shown as a change in points, not %
 MAX_MINUTES = float(os.environ.get("KNOWLEDGE_MAX_MINUTES", "150"))
+# 28 Nov: a single week can run long (chat yields, slow searches); the ai-knowledge unit sets 4 a night
+MAX_WEEKS = int(os.environ.get("KNOWLEDGE_MAX_WEEKS", "0"))
 WIKI_API = os.environ.get("WIKI_API", "https://en.wikipedia.org/w/api.php")
 HEADERS = {"User-Agent": "Dhoon/1.1 (+https://dhoon.knowreva.com; personal self-hosted assistant)"}
 MAX_INPUT_CHARS = 28000  # about 7,000 tokens: what the model reads for one week
@@ -704,8 +706,8 @@ def update(today: dt.date | None = None, max_minutes: float | None = None, start
     adopted = adopt_old_notes()
     missing = [d for d in reversed(complete_weeks(today, first)) if not is_complete(week_file(d))]
     written, failed, empty, stopped = [], [], [], False
-    for monday in missing:
-        if limit and (time.monotonic() - began) / 60 >= limit:
+    for i, monday in enumerate(missing):
+        if (limit and (time.monotonic() - began) / 60 >= limit) or (MAX_WEEKS and i >= MAX_WEEKS):
             stopped = True
             break
         heavy.yield_to_chats()  # someone is chatting: let the chat have the model first
