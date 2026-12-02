@@ -19,7 +19,7 @@ def env(tmp_path):
         "#!/bin/bash\n"
         f'echo "$*" >> {log}\n'
         'case "$*" in\n'
-                "  ps*) echo chat-mongodb;;\n"
+        "  ps*) echo chat-mongodb;;\n"
         '  *countDocuments*) echo "${BANS:-0}";;\n'
         '  *deleteMany*) echo "${BANS:-0}";;\n'
         "esac\n"
