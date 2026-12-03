@@ -606,8 +606,7 @@ def write_overview(start: dt.date, post=None) -> Path | None:
     if not months:
         return None
     notes = "\n\n".join(
-        _without_marker(p.read_text())[0].split("\n## World market moves this month", 1)[0].strip()
-        for p in months
+        _without_marker(p.read_text())[0].split("\n## World market moves this month", 1)[0].strip() for p in months
     )[-24000:]
     summary = ask(OVERVIEW_PROMPT.format(start=f"{start:%B %Y}"), notes, post, 700)
     path = KB / "overview.md"
